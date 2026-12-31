@@ -20,10 +20,19 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Verify Actions dependency lockfile
-        uses: adamcik/nix-tooling/actions/verify-actions-lock@a73c6c63e01f95b7f7e88e95fc5a20a8339c66d4
+        uses: adamcik/nix-tooling/actions/verify-actions-lock@7a3439fd69443c6658da99562a5e66e25833b719
       - name: Install Nix
         uses: cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342 # v31
+      - name: Scan for secrets
+        uses: adamcik/nix-tooling/actions/secret-scan@7a3439fd69443c6658da99562a5e66e25833b719
+        with:
+          mode: ${{ github.event_name == 'pull_request' && 'changes' || 'full' }}
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
       - name: Set up Cachix
         uses: cachix/cachix-action@5f2d7c5294214f71b873db4b969586b980625e71 # v17
         with:
